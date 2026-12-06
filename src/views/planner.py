@@ -14,10 +14,10 @@ log = logging.getLogger("app.views.planner")
 
 INK = ft.Colors.BLUE_GREY_900
 MUTED = ft.Colors.BLUE_GREY_600
-CANVAS = ft.Colors.BLUE_50
-BORDER = ft.Colors.BLUE_100
-ACCENT = ft.Colors.BLUE_700
-ACCENT_LIGHT = ft.Colors.BLUE_50
+CANVAS = ft.Colors.GREEN_50
+BORDER = ft.Colors.GREEN_100
+ACCENT = ft.Colors.GREEN_800
+ACCENT_LIGHT = ft.Colors.GREEN_50
 WHITE = ft.Colors.WHITE
 
 
@@ -95,7 +95,7 @@ class PlannerView:
         return ft.TextField(
             label=label,
             filled=True,
-            fill_color=ft.Colors.BLUE_50,
+            fill_color=ft.Colors.GREEN_50,
             border={
                 ft.ControlState.DEFAULT: ft.OutlineInputBorder(
                     border_radius=12, side=ft.BorderSide(1, BORDER)),
@@ -113,7 +113,7 @@ class PlannerView:
             value="Monday",
             options=[ft.DropdownOption(text=day) for day in DAYS],
             filled=True,
-            fill_color=ft.Colors.BLUE_50,
+            fill_color=ft.Colors.GREEN_50,
             border={
                 ft.ControlState.DEFAULT: ft.OutlineInputBorder(
                     border_radius=12, side=ft.BorderSide(1, BORDER)),
@@ -213,7 +213,7 @@ class PlannerView:
                     ft.IconButton(ft.Icons.MENU, icon_color=WHITE, tooltip="Open navigation",
                                   on_click=lambda: self._toggle_sidebar(True)),
                     ft.Column(expand=True, tight=True, spacing=1, controls=[
-                        ft.Text("SCHEDEASE", size=10, weight=ft.FontWeight.BOLD, color=ft.Colors.BLUE_100),
+                        ft.Text("SCHEDEASE", size=10, weight=ft.FontWeight.BOLD, color=ft.Colors.GREEN_100),
                         self.screen_title,
                     ]),
                     ft.Container(
@@ -358,22 +358,22 @@ class PlannerView:
         calendar = ft.Container(
             width=76, padding=8, bgcolor=WHITE, border_radius=ft.BorderRadius.all(14),
             content=ft.Column(tight=True, spacing=5, controls=[
-                ft.Container(height=8, bgcolor=ft.Colors.BLUE_300, border_radius=ft.BorderRadius.all(4)),
+                ft.Container(height=8, bgcolor=ft.Colors.GREEN_400, border_radius=ft.BorderRadius.all(4)),
                 *[ft.Row(spacing=4, controls=[
                     ft.Container(width=16, height=14, border_radius=ft.BorderRadius.all(4),
                                  bgcolor=color) for color in row
                 ]) for row in [
-                    (ft.Colors.BLUE_50, ft.Colors.LIGHT_GREEN_300, ft.Colors.BLUE_50),
-                    (ft.Colors.BLUE_300, ft.Colors.BLUE_50, ft.Colors.AMBER_300),
-                    (ft.Colors.BLUE_50, ft.Colors.PURPLE_200, ft.Colors.BLUE_50),
+                    (ft.Colors.GREEN_50, ft.Colors.LIGHT_GREEN_300, ft.Colors.GREEN_50),
+                    (ft.Colors.GREEN_400, ft.Colors.GREEN_50, ft.Colors.AMBER_300),
+                    (ft.Colors.GREEN_50, ft.Colors.PURPLE_200, ft.Colors.GREEN_50),
                 ]],
             ]),
         )
         return ft.Container(
-            padding=20, bgcolor=ft.Colors.BLUE_600, border_radius=ft.BorderRadius.all(20),
+            padding=20, bgcolor=ft.Colors.GREEN_700, border_radius=ft.BorderRadius.all(20),
             content=ft.Row(spacing=12, vertical_alignment=ft.CrossAxisAlignment.CENTER, controls=[
                 ft.Column(expand=True, tight=True, spacing=9, controls=[
-                    ft.Text("PLAN WITH CONFIDENCE", size=10, weight=ft.FontWeight.BOLD, color=ft.Colors.BLUE_100),
+                    ft.Text("PLAN WITH CONFIDENCE", size=10, weight=ft.FontWeight.BOLD, color=ft.Colors.GREEN_100),
                     ft.Text("A better week starts here.", size=22, weight=ft.FontWeight.BOLD, color=WHITE),
                     ft.Text("Build a schedule that fits your life.", size=12, color=WHITE),
                     ft.TextButton("Add a subject", icon=ft.Icons.ADD,
@@ -640,7 +640,7 @@ class PlannerView:
         self.status_card.visible = True
         self.status.color = ft.Colors.RED_800 if error else ACCENT
         self.status_card.bgcolor = ft.Colors.RED_50 if error else ACCENT_LIGHT
-        self.status_card.border = ft.Border.all(1, ft.Colors.RED_100 if error else ft.Colors.BLUE_100)
+        self.status_card.border = ft.Border.all(1, ft.Colors.RED_100 if error else ft.Colors.GREEN_100)
         self.page.update()
 
     def _refresh_dashboard(self) -> None:
