@@ -67,6 +67,13 @@ class ScheduleEngine:
             for day, start, end in meetings
         ]
         validate_section_meetings(records)
+        for meeting in records:
+            blocked = self.base_tree.find_overlap(meeting)
+            if blocked is not None:
+                raise SchedulingError(
+                    f"{normalized_code} section {section_id} overlaps blocked time "
+                    f"'{blocked.reason}' on {blocked.day} {blocked.start}–{blocked.end}."
+                )
         section = Section(section_id, slots, records)
         if normalized_code not in self.subjects:
             self.subjects[normalized_code] = subject
@@ -95,6 +102,27 @@ class ScheduleEngine:
             )
         self.base_tree.insert(meeting)
         return meeting
+
+    def remove_section(self, subject_code: str, section_identifier: str) -> bool:
+        """Remove one section; remove its subject when no sections remain."""
+        code = subject_code.strip().upper()
+        subject = self.subjects.get(code)
+        if subject is None:
+            raise SchedulingError(f"Subject {code or '(blank)'} was not found.")
+        section_id = section_identifier.strip().casefold()
+        kept = [section for section in subject.sections if section.identifier.casefold() != section_id]
+        if len(kept) == len(subject.sections):
+            raise SchedulingError(f"Section '{section_identifier}' was not found for {code}.")
+        subject.sections = kept
+        if not kept:
+            del self.subjects[code]
+            return True
+        return False
+
+    def remove_blocked_period(self, key: int) -> None:
+        node = next((item for item in self.base_tree.iter_inorder() if item.key == key), None)
+        if node is None or not node.blocked or not self.base_tree.delete(key):
+            raise SchedulingError("That blocked period could not be found.")
 
     def set_pinned(self, subject_code: str, pinned: bool) -> None:
         code = subject_code.strip().upper()
@@ -176,13 +204,40 @@ class ScheduleEngine:
 
                 conflict_description = None
                 conflict_meeting = None
-                for meeting in section.meetings:
-                    conflict = state.tree.find_overlap(meeting)
-                    if conflict is not None:
-                        result.conflict_rejections += 1
-                        conflict_description = self._describe_conflict(conflict)
-                        conflict_meeting = meeting
+                ordered_meetings = sorted(section.meetings, key=lambda item: item.key)
+                internal_overlap = None
+                furthest_ending = None
+                for meeting in ordered_meetings:
+                    if (
+                        furthest_ending is not None
+                        and furthest_ending.day == meeting.day
+                        and furthest_ending.end_abs > meeting.key
+                    ):
+                        internal_overlap = (furthest_ending, meeting)
                         break
+                    if (
+                        furthest_ending is None
+                        or furthest_ending.day != meeting.day
+                        or meeting.end_abs > furthest_ending.end_abs
+                    ):
+                        furthest_ending = meeting
+                if internal_overlap is not None:
+                    previous, conflict_meeting = internal_overlap
+                    result.conflict_rejections += 1
+                    conflict_description = (
+                        f"overlapping meeting times within section {section.identifier} "
+                        f"on {conflict_meeting.day} "
+                        f"({previous.start}–{previous.end} and "
+                        f"{conflict_meeting.start}–{conflict_meeting.end})"
+                    )
+                else:
+                    for meeting in section.meetings:
+                        conflict = state.tree.find_overlap(meeting)
+                        if conflict is not None:
+                            result.conflict_rejections += 1
+                            conflict_description = self._describe_conflict(conflict)
+                            conflict_meeting = meeting
+                            break
                 if conflict_description is not None:
                     detail = (
                         f"{subject.code} section {section.identifier} "

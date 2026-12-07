@@ -77,19 +77,13 @@ def validate_section_fields(identifier: str, slots_left: int | str) -> tuple[str
     try:
         slots = int(slots_left)
     except (TypeError, ValueError) as exc:
-        raise SchedulingError("Available slots must be a whole number of 0 or greater.") from exc
-    if slots < 0:
-        raise SchedulingError("Available slots cannot be negative.")
+        raise SchedulingError("Available slots must be a whole number of at least 1.") from exc
+    if slots < 1:
+        raise SchedulingError("Available slots must be at least 1.")
     return section_id, slots
 
 
 def validate_section_meetings(meetings: list[Meeting]) -> None:
+    """Require schedule entries, but allow overlapping meeting times as input."""
     if not meetings:
         raise SchedulingError("Add at least one meeting before saving a section.")
-    ordered = sorted(meetings, key=lambda item: item.key)
-    for previous, current in zip(ordered, ordered[1:]):
-        if previous.day == current.day and previous.end_abs > current.key:
-            raise SchedulingError(
-                f"Meetings within section {current.section} overlap on {current.day}: "
-                f"{previous.start}–{previous.end} and {current.start}–{current.end}."
-            )

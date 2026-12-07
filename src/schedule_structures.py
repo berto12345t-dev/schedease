@@ -71,6 +71,41 @@ class BinarySearchTree:
                     return
                 current = current.right
 
+    def delete(self, key: int) -> bool:
+        """Remove the node with key and return whether it existed."""
+        parent = None
+        current = self.root
+        while current is not None and current.key != key:
+            parent = current
+            current = current.left if key < current.key else current.right
+        if current is None:
+            return False
+
+        if current.left is None:
+            replacement = current.right
+        elif current.right is None:
+            replacement = current.left
+        else:
+            successor_parent = current
+            successor = current.right
+            while successor.left is not None:
+                successor_parent = successor
+                successor = successor.left
+            if successor_parent is not current:
+                successor_parent.left = successor.right
+                successor.right = current.right
+            successor.left = current.left
+            replacement = successor
+
+        if parent is None:
+            self.root = replacement
+        elif parent.left is current:
+            parent.left = replacement
+        else:
+            parent.right = replacement
+        self.size -= 1
+        return True
+
     def predecessor_successor(self, key: int) -> tuple[BSTNode | None, BSTNode | None]:
         """Find the closest node at/before key and the closest node after key."""
         predecessor = None

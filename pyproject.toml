@@ -1,14 +1,14 @@
 [project]
 name = "schedease-planner"
 version = "1.0.0"
-description = "Plan conflict-free class schedules with pinned subjects, blocked times, and ranked recommendations."
 requires-python = ">=3.12"
 authors = [
-    { name = "Andrew Roberto", email = "berto12345t@gmail.com" }
+    { name = "ANDREW OLIVER ROBERTO", email = "andrewoliver.roberto@cvsu.edu.ph" }
 ]
 dependencies = [
     "flet"
 ]
+description = "Plan a conflict-free weekly course schedule around your blocked time and unit limit."
 
 [dependency-groups]
 dev = [
@@ -20,13 +20,11 @@ dev = [
 [tool.flet.metadata]
 title = "SchedEase Planner"
 
-[tool.flet.android]
-legacy_packaging = true
-
 [tool.flet]
 org = "dev.flet"
-company = "Andrew Roberto"
-copyright = "Copyright (C) 2026 by Andrew Roberto"
+company = "ANDREW OLIVER ROBERTO"
+copyright = "Copyright (C) 2026 by ANDREW OLIVER ROBERTO"
+product = "SchedEase Planner"
 
 [tool.flet.app]
 path = "src"
